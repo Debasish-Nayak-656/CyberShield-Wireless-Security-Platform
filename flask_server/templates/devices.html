@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Device Monitor{% endblock %}
+{% block page_title %}Device Monitor{% endblock %}
+{% block page_subtitle %}// all wireless devices observed by the WIDS sensor{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search MAC or SSID...">
+    <select id="filterSelect">
+      <option value="all">All devices</option>
+      <option value="trusted">Trusted only</option>
+      <option value="unknown">Unknown only</option>
+    </select>
+    <button class="btn" onclick="loadDevices()">Refresh</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>MAC Address</th><th>SSID</th><th>RSSI</th><th>Status</th><th>Last Seen</th><th>Trust</th>
+        </tr>
+      </thead>
+      <tbody id="devicesBody">
+        <tr><td colspan="6" class="empty-state">Loading devices...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadDevices() {
+  const search = document.getElementById('searchInput').value;
+  const filter = document.getElementById('filterSelect').value;
+
+  let url = '/api/devices?';
+  if (search) url += `search=${encodeURIComponent(search)}&`;
+  if (filter === 'trusted') url += 'trusted=1&';
+  if (filter === 'unknown') url += 'trusted=0&';
+
+  const devices = await fetch(url).then(r => r.json());
+  const tbody = document.getElementById('devicesBody');
+
+  if (devices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No devices match this filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = devices.map(d => {
+    let status = 'Active';
+    if (d.rogue_ap) status = 'Rogue AP';
+    else if (d.hidden_ssid) status = 'Hidden SSID';
+
+    const trustBadge = d.trusted
+      ? '<span class="badge badge-trusted">Trusted</span>'
+      : '<span class="badge badge-unknown">Unknown</span>';
+
+    return `
+      <tr>
+        <td>${d.mac_address}</td>
+        <td>${d.ssid || '<span style="color:#6c7e91;">(hidden)</span>'}</td>
+        <td>${d.rssi ?? '--'} dBm</td>
+        <td>${d.rogue_ap ? '<span class="badge badge-rogue">Rogue AP</span>' : status}</td>
+        <td>${new Date(d.last_seen).toLocaleString()}</td>
+        <td>${trustBadge}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+document.getElementById('searchInput').addEventListener('input', debounce(loadDevices, 350));
+document.getElementById('filterSelect').addEventListener('change', loadDevices);
+
+function debounce(fn, delay) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+
+loadDevices();
+setInterval(loadDevices, 15000);
+</script>
+{% endblock %}

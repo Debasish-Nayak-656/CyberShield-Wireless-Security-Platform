@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CyberShield{% endblock %} | SOC Console</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CS</div>
+        <div class="brand-name">Cyber<span>Shield</span></div>
+      </div>
+      <nav class="nav">
+        <a href="/dashboard" class="nav-link {{ 'active' if active_page == 'dashboard' }}">
+          <span class="nav-icon">[#]</span> Dashboard
+        </a>
+        <a href="/devices" class="nav-link {{ 'active' if active_page == 'devices' }}">
+          <span class="nav-icon">[*]</span> Device Monitor
+        </a>
+        <a href="/attacks" class="nav-link {{ 'active' if active_page == 'attacks' }}">
+          <span class="nav-icon">[!]</span> Attack Logs
+        </a>
+        <a href="/analytics" class="nav-link {{ 'active' if active_page == 'analytics' }}">
+          <span class="nav-icon">[~]</span> Threat Analytics
+        </a>
+        <a href="/whitelist" class="nav-link {{ 'active' if active_page == 'whitelist' }}">
+          <span class="nav-icon">[+]</span> Whitelist
+        </a>
+        <a href="/settings" class="nav-link {{ 'active' if active_page == 'settings' }}">
+          <span class="nav-icon">[=]</span> Settings
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div><span class="status-dot"></span>BACKEND ONLINE</div>
+        <div style="margin-top:6px;">v1.0.0 // build-2026</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="page-subtitle">{% block page_subtitle %}// real-time wireless security overview{% endblock %}</div>
+        </div>
+        <div class="topbar-actions">
+          {% block topbar_actions %}{% endblock %}
+          <button class="btn" id="logoutBtn">Log out</button>
+        </div>
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

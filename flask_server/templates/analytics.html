@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Threat Analytics{% endblock %}
+{% block page_title %}Threat Analytics{% endblock %}
+{% block page_subtitle %}// historical trends and detection statistics{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="margin-bottom:16px;">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Attacks Per Hour (24h)</div></div>
+    <canvas id="attacksPerHourChart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Threat Score Trend</div></div>
+    <canvas id="threatTrendChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Unknown Devices Trend</div></div>
+    <canvas id="unknownTrendChart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Device Detection Statistics</div></div>
+    <canvas id="deviceStatsChart" height="220"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartTextColor = '#6c7e91';
+const chartGridColor = '#1c2733';
+Chart.defaults.color = chartTextColor;
+Chart.defaults.font.family = 'JetBrains Mono, monospace';
+Chart.defaults.font.size = 11;
+
+function baseLineOptions() {
+  return {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: chartGridColor }, ticks: { color: chartTextColor } },
+      y: { grid: { color: chartGridColor }, ticks: { color: chartTextColor }, beginAtZero: true }
+    }
+  };
+}
+
+async function buildCharts() {
+  const aph = await fetch('/api/analytics/attacks-per-hour').then(r => r.json());
+  new Chart(document.getElementById('attacksPerHourChart'), {
+    type: 'bar',
+    data: { labels: aph.labels, datasets: [{ data: aph.values, backgroundColor: '#ff3b5c' }] },
+    options: baseLineOptions()
+  });
+
+  const trend = await fetch('/api/analytics/threat-trend').then(r => r.json());
+  new Chart(document.getElementById('threatTrendChart'), {
+    type: 'line',
+    data: {
+      labels: trend.labels,
+      datasets: [{
+        data: trend.scores,
+        borderColor: '#00ff9c',
+        backgroundColor: 'rgba(0,255,156,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2
+      }]
+    },
+    options: baseLineOptions()
+  });
+
+  const unknown = await fetch('/api/analytics/unknown-devices-trend').then(r => r.json());
+  new Chart(document.getElementById('unknownTrendChart'), {
+    type: 'line',
+    data: {
+      labels: unknown.labels,
+      datasets: [{
+        data: unknown.values,
+        borderColor: '#ffb020',
+        backgroundColor: 'rgba(255,176,32,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2
+      }]
+    },
+    options: baseLineOptions()
+  });
+
+  const stats = await fetch('/api/analytics/device-stats').then(r => r.json());
+  new Chart(document.getElementById('deviceStatsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: stats.labels,
+      datasets: [{
+        data: stats.values,
+        backgroundColor: ['#00ff9c', '#ffb020', '#ff3b5c', '#5fa8ff'],
+        borderColor: '#0f1620',
+        borderWidth: 3
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: chartTextColor } } } }
+  });
+}
+
+buildCharts();
+</script>
+{% endblock %}
