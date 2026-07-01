@@ -42,16 +42,16 @@ The platform is built from three pieces of hardware and one web backend:
 
 ## Features
 
-- Continuous wireless network scanning with MAC/RSSI/SSID tracking
-- Hidden SSID and rogue access point detection
-- Fully functional IoT honeypot with simulated vulnerable login + CGI endpoints
-- Weighted threat scoring engine with three escalation levels (SAFE / WARNING / HIGH)
-- Live SOC dashboard: device monitor, attack logs, analytics, whitelist manager, settings
-- Real-time updates via WebSocket (Flask-SocketIO) in addition to polling
-- Telegram and email alerting on threat escalation
-- CSV and PDF report export
-- Physical hardware alert console (LEDs + buzzer + LCD) driven by a Python serial bridge
-- Token-authenticated device APIs, session-authenticated dashboard APIs, input validation, and rate limiting
+- Continuous wireless network scanning with MAC/RSSI/SSID tracking.
+- Hidden SSID and rogue access point detection.
+- Fully functional IoT honeypot with simulated vulnerable login + CGI endpoints.
+- Weighted threat scoring engine with three escalation levels (SAFE / WARNING / HIGH).
+- Live SOC dashboard: device monitor, attack logs, analytics, whitelist manager, settings.
+- Real-time updates via WebSocket (Flask-SocketIO) in addition to polling.
+- Telegram and email alerting on threat escalation.
+- CSV and PDF report export.
+- Physical hardware alert console (LEDs + buzzer + LCD) driven by a Python serial bridge.
+- Token-authenticated device APIs, session-authenticated dashboard APIs, input validation, and rate limiting.
 
 ---
 
